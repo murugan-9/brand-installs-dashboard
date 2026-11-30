@@ -66,6 +66,19 @@ body{font-family:-apple-system,"Segoe UI",system-ui,sans-serif;background:#080c1
 .piv-card .pc-tot:hover{color:#e2e8f0}
 .piv-card .pc-lbl{font-size:9px;color:#374151;margin-top:2px}
 .piv-svlv .pc-key{color:#a78bfa;font-size:10px;max-width:200px;white-space:normal;line-height:1.3}
+#piv2-mt{display:grid;grid-template-columns:repeat(auto-fill,196px);grid-auto-flow:row dense;gap:8px;align-items:stretch;justify-content:start}
+#piv2-mt .piv-card{min-width:0;display:flex;flex-direction:column}
+#piv2-mt .pc-key{max-width:none}
+@media (min-width:560px){#piv2-mt .piv-mt-w{grid-column:span 2}}
+.piv-card .pc-mdls{margin-top:7px;padding-top:6px;border-top:1px solid #1f2937;display:grid;grid-template-columns:1fr;row-gap:4px;align-content:start}
+.piv-mt-w .pc-mdls{grid-template-columns:1fr 1fr;grid-auto-flow:column;column-gap:14px}
+.piv-card .pc-mdl{display:grid;grid-template-columns:28px 32px 22px 34px auto;column-gap:3px;align-items:baseline}
+.piv-card .pc-mdl .pc-in,.piv-card .pc-mdl .pc-sh,.piv-card .pc-mdl .pc-tot,.piv-card .pc-mdl .pc-z{margin-left:0}
+.piv-card .pc-mk{font-size:10px;font-weight:700;color:#a5b4fc;letter-spacing:.3px}
+.piv-card .pc-mdl .pc-in,.piv-card .pc-mdl .pc-sh{font-size:12px}
+.piv-card .pc-mdl .pc-tot{font-size:10px}
+.piv-card .pc-mdl .pc-z{color:#374151;font-size:12px;font-weight:800}
+.piv-card .pc-mp{font-size:9px;color:#4b5563;margin-left:2px}
 .tbl-wrap{border-radius:10px;border:1px solid #1a2234;overflow:auto;max-height:500px}
 table{width:100%;border-collapse:collapse;font-size:13px}
 thead th{position:sticky;top:0;z-index:2;background:#0b0f1e;color:#4b5563;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;padding:10px 14px;text-align:left;border-bottom:1px solid #1a2234;white-space:nowrap;cursor:pointer;user-select:none}
@@ -680,7 +693,7 @@ function clkTot(v,cty,mt,cu,sv){return v?'<span class="clk clk-tot" '+mkA(cty,mt
 document.addEventListener('click',function(e){
   var el=e.target;
   if(el.classList.contains('clk-in')||el.classList.contains('clk-sh')||el.classList.contains('clk-tot')){
-    openModal(el.dataset.cty,el.dataset.mt,el.dataset.st,el.dataset.cu,el.dataset.sv,el.dataset.geo,el.dataset.cname);
+    openModal(el.dataset.cty,el.dataset.mt,el.dataset.st,el.dataset.cu,el.dataset.sv,el.dataset.geo,el.dataset.cname,el.dataset.mdl);
     return;
   }
   if(el.id==='mClose'||el.id==='overlay') document.getElementById('overlay').classList.remove('open');
@@ -688,13 +701,14 @@ document.addEventListener('click',function(e){
 
 var _modalRows=[], _modalTitle='Records';
 
-function openModal(cty,mt,st,cu,sv,geo,cname){
+function openModal(cty,mt,st,cu,sv,geo,cname,mdl){
   var ctyN=(cty&&cty!=='*')?+cty:null;
   var mtN=(mt&&mt!=='*')?+mt:null;
   var fr=filteredRows();
   var rows=fr.filter(function(r){
     if(ctyN!==null&&r[3]!==ctyN) return false;
     if(mtN!==null&&r[8]!==mtN) return false;
+    if(mdl&&(String(r[7]||'').trim()||'(none)')!==mdl) return false;
     // geo and cname are resolved at runtime — r[6]/r[4] are blank in compact rows
     if(geo){
       var cm=getCtyMeta(r[3],String(r[9]||'').trim());
@@ -721,6 +735,7 @@ function openModal(cty,mt,st,cu,sv,geo,cname){
   document.getElementById('mTitle').textContent=lab+' Record Details';
   var ctx=ctyN?'Country '+cty:(geo?'GEO: '+geo:(cname?'Country: '+cname:'All Countries'));
   if(mtN) ctx+=' \u2014 MT '+mt;
+  if(mdl) ctx+=' \u2014 Model '+mdl;
   if(cu) ctx+=' \u2014 '+cu;
   if(sv) ctx+=' \u2014 '+sv;
   document.getElementById('mCtx').textContent=ctx+' \u2014 '+rows.length+' records';
@@ -832,10 +847,40 @@ function pivCard(key,i,s,cty,mt,cu,sv,extra,geo,cname){
   var tH=t?'<span class="pc-tot clk clk-tot" '+ta+'>/'+t+'</span>':'<span class="pc-tot">/0</span>';
   return '<div class="piv-card'+(extra?' '+extra:'')+'"><div class="pc-key" title="'+esc(key)+'">'+(key||'--')+'</div><div class="pc-row">'+iH+sH+tH+'</div><div class="pc-lbl"><span style="color:#34d399">IN</span>&nbsp;<span style="color:#fbbf24">SH</span>&nbsp;'+ip+'</div></div>';
 }
+// MT card with its models inside the same box (MT line first, then one line per model with the same IN / SH / total / %IN detail)
+function aggMtMdl(rows){
+  var m={};
+  rows.forEach(function(r){
+    var mt=r[8]; if(mt===undefined||mt===null||mt==='') return;
+    var o=m[mt]||(m[mt]={i:0,s:0,md:{}});
+    var md=String(r[7]||'').trim()||'(none)';
+    var q=o.md[md]||(o.md[md]={i:0,s:0});
+    if(r[2]==='IN'){o.i++;q.i++;} else if(r[2]==='SH'){o.s++;q.s++;}
+  });
+  return Object.keys(m).map(function(k){
+    var o=m[k];
+    var mds=Object.keys(o.md).map(function(n){var q=o.md[n];return{k:n,i:q.i,s:q.s,t:q.i+q.s};}).sort(function(a,b){return b.t-a.t;});
+    return{k:k,i:o.i,s:o.s,t:o.i+o.s,mds:mds};
+  }).sort(function(a,b){var wa=a.mds.length>4,wb=b.mds.length>4; if(wa!==wb) return wa?1:-1; return b.t-a.t;});
+}
+function mdlRow(mt,q){
+  function a(st){return mkA('*',mt,st)+' data-mdl="'+esc(q.k)+'"';}
+  var iH=q.i?'<span class="pc-in clk clk-in" '+a('IN')+'>'+q.i+'</span>':'<span class="pc-z">0</span>';
+  var sH=q.s?'<span class="pc-sh clk clk-sh" '+a('SH')+'>'+q.s+'</span>':'<span class="pc-z">0</span>';
+  var tH=q.t?'<span class="pc-tot clk clk-tot" '+a('BOTH')+'>/'+q.t+'</span>':'<span class="pc-tot">/0</span>';
+  var p=q.t?Math.round(q.i/q.t*100)+'%':'--';
+  return '<div class="pc-mdl"><span class="pc-mk" title="Model '+esc(q.k)+'">'+esc(q.k)+'</span>'+iH+sH+tH+'<span class="pc-mp">'+p+'</span></div>';
+}
+function mtCard(x){
+  var wide=x.mds.length>4;
+  var h=pivCard('MT '+x.k,x.i,x.s,'*',x.k,undefined,undefined,'piv-mt'+(wide?' piv-mt-w':''));
+  var mh='<div class="pc-mdls"'+(wide?' style="grid-template-rows:repeat('+Math.ceil(x.mds.length/2)+',auto)"':'')+'>'+x.mds.map(function(q){return mdlRow(x.k,q);}).join('')+'</div>';
+  return h.slice(0,h.length-6)+mh+'</div>';
+}
 function renderPivots(fr){
   document.getElementById('piv1-geo').innerHTML=aggRaw(fr,function(r){var cm=getCtyMeta(r[3],String(r[9]||'').trim());return r[6]||cm.geo||'';}).map(function(x){return pivCard(x.k,x.i,x.s,'*','*',undefined,undefined,undefined,x.k);}).join('');
   document.getElementById('piv1-cn').innerHTML=aggRaw(fr,function(r){var cm=getCtyMeta(r[3],String(r[9]||'').trim());return (r[4]||cm.country||'').trim();}).slice(0,15).map(function(x){return pivCard(x.k,x.i,x.s,'*','*',undefined,undefined,undefined,undefined,x.k);}).join('');
-  document.getElementById('piv2-mt').innerHTML=aggRaw(fr,function(r){return r[8];}).map(function(x){return pivCard('MT '+x.k,x.i,x.s,'*',x.k);}).join('');
+  document.getElementById('piv2-mt').innerHTML=aggMtMdl(fr).map(mtCard).join('');
   document.getElementById('piv2-geo').innerHTML=aggRaw(fr,function(r){var cm=getCtyMeta(r[3],String(r[9]||'').trim());return r[6]||cm.geo||'';}).map(function(x){return pivCard(x.k,x.i,x.s,'*','*',undefined,undefined,undefined,x.k);}).join('');
   var _svOrder=['2H COMMITTED FIX','4H COMMITTED FIX','6H COMMITTED FIX','8H COMMITTED FIX','12H COMMITTED FIX','24H COMMITTED FIX','48H COMMITTED FIX','72H COMMITTED FIX','SD SAME DAY','ON-SITE REPAIR,ORT=SD','NBD NEXT BUSINESS DAY','ON-SITE REPAIR,ORT=NBD',','];
   function _svPri(k){if(k==='(none)')return 999;var u=k.toUpperCase();for(var i=0;i<_svOrder.length;i++){if(u.indexOf(_svOrder[i])===0)return i;}return 998;}

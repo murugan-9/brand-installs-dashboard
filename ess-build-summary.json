@@ -210,9 +210,10 @@
         "comments":  {
                          "No Entitlement":  52,
                          "IBM":  111,
+                         "Contract Expired":  3,
                          "Not Installed":  22,
                          "Invalid":  22,
-                         "Complete":  857
+                         "Complete":  854
                      }
     }
 ]
