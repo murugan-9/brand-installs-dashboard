@@ -191,6 +191,60 @@ $legacy = @{
 
 # Label shown on the dashboard when it differs from the source file/folder name (the DB2 query, staging and checks keep the source name)
 $displayNames = @{ 'FlashSystem C200' = 'FlashSystem C300' }
+
+# Program name + GA date shown on the dashboard come from the NPI Masterfile sheet "MTM-Prog Name" (columns MT, MT_Desc, GA DATE),
+# the same source as the DAILY NPI EO TRACKER, e.g. "FlashSystem - GA: Mar-2026". Program folder name -> MT_Desc used in that sheet:
+$sheetNames = @{
+    'FlashSystem C200' = 'FlashSystem C300'; 'P11 (2025)' = 'P11'; 'P11 Balcones (2026)' = 'P11 Balcones'
+    'z Mid Range (2026)' = 'z Mid Range'; 'z17 - 9175' = 'z17'
+}
+function Get-GaRows([string]$xlsx) {
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    $tmp = Join-Path $env:TEMP ('mtm_' + [guid]::NewGuid().ToString('N') + '.xlsx')
+    Copy-Item -LiteralPath $xlsx -Destination $tmp -Force      # read a copy so an open Excel session does not matter
+    $zip = [System.IO.Compression.ZipFile]::OpenRead($tmp)
+    try {
+        function Read-Entry($n) { $e = $zip.GetEntry($n); if (-not $e) { throw "$n not found in $xlsx" }; $sr = New-Object System.IO.StreamReader($e.Open(), [System.Text.Encoding]::UTF8); try { $sr.ReadToEnd() } finally { $sr.Close() } }
+        $wbx = Read-Entry 'xl/workbook.xml'; $rel = Read-Entry 'xl/_rels/workbook.xml.rels'
+        $sm = [regex]::Match($wbx, '<sheet [^>]*name="MTM-Prog Name"[^>]*r:id="([^"]+)"')
+        if (-not $sm.Success) { throw "Sheet 'MTM-Prog Name' not found in $xlsx" }
+        $tm = [regex]::Match($rel, '<Relationship [^>]*Id="' + $sm.Groups[1].Value + '"[^>]*Target="([^"]+)"')
+        if (-not $tm.Success) { $tm = [regex]::Match($rel, '<Relationship [^>]*Target="([^"]+)"[^>]*Id="' + $sm.Groups[1].Value + '"') }
+        $target = $tm.Groups[1].Value.TrimStart('/'); if ($target -notlike 'xl/*') { $target = 'xl/' + $target }
+        $sheet = Read-Entry $target
+        $sst = @(); $ssx = Read-Entry 'xl/sharedStrings.xml'
+        foreach ($si in [regex]::Matches($ssx, '<si>(.*?)</si>', 'Singleline')) { $sst += [System.Net.WebUtility]::HtmlDecode((([regex]::Matches($si.Groups[1].Value, '<t[^>]*>([^<]*)</t>') | ForEach-Object { $_.Groups[1].Value }) -join '')) }
+        $hdr = @{}; $out = @(); $first = $true
+        foreach ($r in [regex]::Matches($sheet, '<row [^>]*>(.*?)</row>', 'Singleline')) {
+            $cells = @{}
+            foreach ($c in [regex]::Matches($r.Groups[1].Value, '<c r="([A-Z]+)\d+"([^>]*?)(?:/>|>(.*?)</c>)', 'Singleline')) {
+                $v = [regex]::Match($c.Groups[3].Value, '<v>([^<]*)</v>').Groups[1].Value
+                if ($c.Groups[2].Value -match 't="s"' -and $v -ne '') { $v = $sst[[int]$v] } else { $v = [System.Net.WebUtility]::HtmlDecode($v) }
+                $cells[$c.Groups[1].Value] = $v
+            }
+            if ($first) { foreach ($k in $cells.Keys) { $hdr[$cells[$k].Trim()] = $k }; $first = $false; foreach ($n in 'MT','MT_Desc','GA DATE') { if (-not $hdr.ContainsKey($n)) { throw "MTM-Prog Name: column '$n' missing in $xlsx" } }; continue }
+            $mt = [string]$cells[$hdr['MT']]; $nm = [string]$cells[$hdr['MT_Desc']]
+            if ($mt.Trim() -eq '' -or $nm.Trim() -eq '') { continue }
+            $ga = $null; $gv = [string]$cells[$hdr['GA DATE']]
+            if ($gv -match '^\d+(\.\d+)?$') { $ga = [datetime]::FromOADate([double]::Parse($gv, [System.Globalization.CultureInfo]::InvariantCulture)) }
+            $out += [pscustomobject]@{ MT = $mt.Trim(); Name = $nm.Trim(); GA = $ga }
+        }
+        return $out
+    } finally { $zip.Dispose(); Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue }
+}
+$npiDir = 'C:\Users\MuruganVenugopal\.bob\playground\NPI Tracker'
+$mf = Get-ChildItem $npiDir -Filter 'Masterfile*.xlsx' | Where-Object { $_.Name -notmatch 'backup' -and $_.Name -notlike '~$*' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (-not $mf) { throw "No Masterfile*.xlsx found in $npiDir (needed for the program names and GA dates)" }
+$gaRows = Get-GaRows $mf.FullName
+Write-Host "  Program names + GA dates from $($mf.Name): $($gaRows.Count) MT rows" -ForegroundColor White
+function Get-ProgLabel([string]$sheetName) {
+    $m = @($gaRows | Where-Object { $_.Name -eq $sheetName })
+    if ($m.Count -eq 0) { throw "Program '$sheetName' not found in the MTM-Prog Name sheet of $($mf.Name)" }
+    $d = @($m | Where-Object { $_.GA } | ForEach-Object { $_.GA } | Sort-Object -Unique | ForEach-Object { $_.ToString('MMM-yyyy', [System.Globalization.CultureInfo]::InvariantCulture) } | Select-Object -Unique)
+    if ($d.Count -eq 0) { return $sheetName }
+    return "$sheetName - GA: " + ($d -join ' / ')
+}
+
 Write-Host "Step 2/4  Discovering programs in staging..." -ForegroundColor White
 $dirs = Get-ChildItem $stage -Directory | Sort-Object Name
 $progs = @()
@@ -206,7 +260,8 @@ foreach ($d in $dirs) {
     }
     $i++
     $disp = if ($displayNames.ContainsKey($name)) { $displayNames[$name] } else { $name }
-    $progs += [pscustomobject]@{ name=$name; disp=$disp; key=$key; cls=$cls; css=$css; dir=$d.FullName; file=($disp -replace '[^A-Za-z0-9]+','_').Trim('_') }
+    $lbl = Get-ProgLabel $(if ($sheetNames.ContainsKey($name)) { $sheetNames[$name] } else { $disp })
+    $progs += [pscustomobject]@{ name=$name; disp=$disp; label=$lbl; key=$key; cls=$cls; css=$css; dir=$d.FullName; file=($disp -replace '[^A-Za-z0-9]+','_').Trim('_') }
 }
 # P11 first (user's headline program) then alphabetical
 $progs = @($progs | Sort-Object @{e={ if ($_.key -eq 'P11') {0} else {1} }}, name)
@@ -229,8 +284,8 @@ foreach ($p in $progs) {
     $d = Build-Rows $ess $svl
     if ($sbRows.Length -gt 0) { [void]$sbRows.Append(',') }
     [void]$sbRows.Append('"' + $p.key + '":' + $d.ROWS)
-    $brandsJs.Add('{"key":"' + $p.key + '","label":"' + (esc $p.disp) + '","cls":"' + $p.cls + '","file":"' + (esc $p.file) + '"}')
-    $lblHtml = [System.Net.WebUtility]::HtmlEncode($p.disp)
+    $brandsJs.Add('{"key":"' + $p.key + '","label":"' + (esc $p.label) + '","cls":"' + $p.cls + '","file":"' + (esc $p.file) + '"}')
+    $lblHtml = [System.Net.WebUtility]::HtmlEncode($p.label)
     $opts.Add('<div class="cmt-opt"><input type="radio" name="brand" id="brx' + $n + '" class="brk" value="' + $p.key + '"><label for="brx' + $n + '">' + $lblHtml + '</label></div>')
     if ($p.css) { $css.Add($p.css) }
     $sum.Add([pscustomobject]@{ program=$p.name; key=$p.key; essRows=$ess.rows.Count; svlRows=$svl.rows.Count; outRows=$d.COUNT; comments=$d.COMMENTS })
