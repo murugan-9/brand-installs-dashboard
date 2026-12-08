@@ -1,6 +1,6 @@
 # =============================================================================
 #  UPDATE_DASHBOARD_ESS.ps1  -  18-program refresh from the ESS folder
-#  Source : C:\Users\MuruganVenugopal\.bob\ESS\*.xlsx   (17 query outputs + P11 (2025))
+#  Source : C:\Users\MuruganVenugopal\.bob\ESS\*.xlsx   (17 query outputs + P11)
 #  Output : dashboard-ess.html  (LOCAL PREVIEW ONLY)
 #
 #  This script NEVER touches dashboard-final.html / index.html and NEVER runs git.
@@ -183,10 +183,10 @@ function Build-Rows($ess, $svl) {
 # -- Program registry: one entry per ESS xlsx --------------------------------
 # Legacy brands keep their original keys/classes so existing views and CSS are unchanged.
 $legacy = @{
-    'P11 (2025)'          = @{ key='P11';      cls='bp-p11'      }
+    'P11'                 = @{ key='P11';      cls='bp-p11'      }
     'FlashSystem'         = @{ key='FS7600';   cls='bp-fs'       }
-    'z Mid Range (2026)'  = @{ key='ZMID';     cls='bp-zmid'     }
-    'P11 Balcones (2026)' = @{ key='BALCONES'; cls='bp-balcones' }
+    'z Mid Range'         = @{ key='ZMID';     cls='bp-zmid'     }
+    'P11 Balcones'        = @{ key='BALCONES'; cls='bp-balcones' }
 }
 
 # Label shown on the dashboard when it differs from the source file/folder name (the DB2 query, staging and checks keep the source name)
@@ -194,10 +194,7 @@ $displayNames = @{ 'FlashSystem C200' = 'FlashSystem C300' }
 
 # Program name + GA date shown on the dashboard come from the NPI Masterfile sheet "MTM-Prog Name" (columns MT, MT_Desc, GA DATE),
 # the same source as the DAILY NPI EO TRACKER, e.g. "FlashSystem - GA: Mar-2026". Program folder name -> MT_Desc used in that sheet:
-$sheetNames = @{
-    'FlashSystem C200' = 'FlashSystem C300'; 'P11 (2025)' = 'P11'; 'P11 Balcones (2026)' = 'P11 Balcones'
-    'z Mid Range (2026)' = 'z Mid Range'; 'z17 - 9175' = 'z17'
-}
+$sheetNames = @{}   # program names now equal the MT_Desc names in the sheet (P11, P11 Balcones, z Mid Range, z17, FlashSystem C300, ...)
 function Get-GaRows([string]$xlsx) {
     Add-Type -AssemblyName System.IO.Compression.FileSystem
     $tmp = Join-Path $env:TEMP ('mtm_' + [guid]::NewGuid().ToString('N') + '.xlsx')

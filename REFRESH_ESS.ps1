@@ -3,7 +3,7 @@
 #    1. Backs up the 17 current ESS output xlsx files
 #    2. Runs Run_All_17.ps1 for all 17 programs IN PARALLEL (4 processes, 4 DB2 connections):
 #         worker 1 = the 14 small programs, one after another
-#         worker 2 = FlashSystem   worker 3 = z17 - 9175   worker 4 = DS8K
+#         worker 2 = FlashSystem   worker 3 = z17   worker 4 = DS8K
 #       (use -Sequential for the old single-process behaviour)
 #    3. Verifies each program; any that failed is retried on its own fresh connection (twice),
 #       and if it still fails its previous xlsx is restored.
@@ -12,7 +12,7 @@
 #    6. Prints a review summary and STOPS.
 #  It never runs git. Publishing is PUBLISH_ESS.ps1 -Approved, run only after you approve.
 #
-#  P11 (2025).xlsx is NOT produced by Run_All_17 - upload it to the ESS folder first.
+#  P11.xlsx is NOT produced by Run_All_17 - upload it to the ESS folder first.
 #  Params:  -SkipQuery    reuse the xlsx already in the ESS folder
 #           -Sequential   one process, programs one after another (the original behaviour)
 #           -Only 'A','B' refresh just those programs
@@ -31,11 +31,11 @@ Set-Location $dir
 
 Write-Host "`n==================== ESS REFRESH ====================" -ForegroundColor Cyan
 
-# -- P11 (2025) manual upload check -------------------------------------------
-$p11 = Get-Item "$ess\P11 (2025).xlsx" -ErrorAction SilentlyContinue
-if (-not $p11) { throw "P11 (2025).xlsx is missing from $ess - upload it first." }
+# -- P11 manual upload check -------------------------------------------
+$p11 = Get-Item "$ess\P11.xlsx" -ErrorAction SilentlyContinue
+if (-not $p11) { throw "P11.xlsx is missing from $ess - upload it first." }
 $age = [math]::Round(((Get-Date) - $p11.LastWriteTime).TotalDays, 1)
-Write-Host ("P11 (2025).xlsx (manual upload) last modified {0}  ({1} days ago)" -f $p11.LastWriteTime.ToString('yyyy-MM-dd HH:mm'), $age) -ForegroundColor $(if ($age -gt 7) { 'Yellow' } else { 'Green' })
+Write-Host ("P11.xlsx (manual upload) last modified {0}  ({1} days ago)" -f $p11.LastWriteTime.ToString('yyyy-MM-dd HH:mm'), $age) -ForegroundColor $(if ($age -gt 7) { 'Yellow' } else { 'Green' })
 if ($age -gt 7) { Write-Host "  WARNING: P11 file is older than 7 days - upload a fresh one if you have it." -ForegroundColor Yellow }
 
 # keep the previous build summary so we can show changes
@@ -101,7 +101,7 @@ if ($SkipQuery) {
     $bk = "$ess\Old Files\pre-refresh_$($t0.ToString('yyyyMMdd_HHmmss'))"
     Write-Host "`n[1/5] Backing up current output files -> $bk" -ForegroundColor White
     New-Item $bk -ItemType Directory -Force | Out-Null
-    Get-ChildItem "$ess\*.xlsx" | Where-Object { $_.Name -ne 'P11 (2025).xlsx' } | Copy-Item -Destination $bk -Force
+    Get-ChildItem "$ess\*.xlsx" | Where-Object { $_.Name -ne 'P11.xlsx' } | Copy-Item -Destination $bk -Force
     # keep only the 2 most recent pre-refresh backups
     Get-ChildItem "$ess\Old Files" -Directory -Filter 'pre-refresh_*' | Sort-Object Name -Descending | Select-Object -Skip 2 |
         ForEach-Object { Remove-Item $_.FullName -Recurse -Force }
@@ -111,7 +111,7 @@ if ($SkipQuery) {
     if ($names.Count -ne 17) { throw "Expected 17 programs in Run_All_17.ps1, found $($names.Count)" }
     if ($Only.Count) { $names = @($names | Where-Object { $Only -contains $_ }); if (-not $names.Count) { throw "-Only matched no programs" } }
 
-    $slow = @('z17 - 9175', 'FlashSystem', 'DS8K')     # the long jobs each get their own process + connection
+    $slow = @('z17', 'FlashSystem', 'DS8K')     # the long jobs each get their own process + connection
     $groups = New-Object 'System.Collections.Generic.List[string[]]'
     if ($Sequential) { $groups.Add([string[]]$names) }
     else {
