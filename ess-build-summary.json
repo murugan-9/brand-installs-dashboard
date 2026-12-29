@@ -2,27 +2,27 @@
     {
         "program":  "P11",
         "key":  "P11",
-        "essRows":  6330,
-        "svlRows":  382991,
-        "outRows":  6330,
+        "essRows":  6541,
+        "svlRows":  386792,
+        "outRows":  6541,
         "comments":  {
-                         "No Entitlement":  47,
-                         "IBM":  371,
-                         "Not Installed":  386,
+                         "No Entitlement":  48,
+                         "IBM":  383,
+                         "Not Installed":  540,
                          "Invalid":  1,
-                         "Complete":  5525
+                         "Complete":  5569
                      }
     },
     {
         "program":  "Broadcom B50 (GEN8)",
         "key":  "EBROADCOMB50GEN8",
-        "essRows":  145,
-        "svlRows":  1456,
-        "outRows":  145,
+        "essRows":  149,
+        "svlRows":  1564,
+        "outRows":  149,
         "comments":  {
-                         "Complete":  98,
+                         "Complete":  108,
                          "IBM":  2,
-                         "Not Installed":  45
+                         "Not Installed":  39
                      }
     },
     {
@@ -39,22 +39,22 @@
     {
         "program":  "DataPower \u0026 QR",
         "key":  "EDATAPOWERQR",
-        "essRows":  68,
+        "essRows":  70,
         "svlRows":  0,
-        "outRows":  68,
+        "outRows":  70,
         "comments":  {
-                         "Not Installed":  68
+                         "Not Installed":  70
                      }
     },
     {
         "program":  "DS8K",
         "key":  "EDS8K",
-        "essRows":  136,
+        "essRows":  143,
         "svlRows":  11943,
-        "outRows":  136,
+        "outRows":  143,
         "comments":  {
                          "Complete":  124,
-                         "Not Installed":  5,
+                         "Not Installed":  12,
                          "No Entitlement":  2,
                          "IBM":  5
                      }
@@ -74,12 +74,12 @@
     {
         "program":  "FlashSystem",
         "key":  "FS7600",
-        "essRows":  3653,
-        "svlRows":  60195,
-        "outRows":  3653,
+        "essRows":  3842,
+        "svlRows":  61400,
+        "outRows":  3842,
         "comments":  {
-                         "Complete":  3252,
-                         "Not Installed":  335,
+                         "Complete":  3314,
+                         "Not Installed":  462,
                          "No Entitlement":  13,
                          "IBM":  53
                      }
@@ -87,23 +87,23 @@
     {
         "program":  "FlashSystem C300",
         "key":  "EFLASHSYSTEMC300",
-        "essRows":  14,
+        "essRows":  24,
         "svlRows":  128,
-        "outRows":  14,
+        "outRows":  24,
         "comments":  {
                          "Complete":  7,
-                         "Not Installed":  7
+                         "Not Installed":  17
                      }
     },
     {
         "program":  "Fusion",
         "key":  "EFUSION",
-        "essRows":  498,
+        "essRows":  502,
         "svlRows":  15365,
-        "outRows":  498,
+        "outRows":  502,
         "comments":  {
                          "Complete":  453,
-                         "Not Installed":  7,
+                         "Not Installed":  11,
                          "No Entitlement":  8,
                          "IBM":  30
                      }
@@ -122,21 +122,21 @@
         "program":  "Hydra TS7785",
         "key":  "EHYDRATS7785",
         "essRows":  111,
-        "svlRows":  322,
+        "svlRows":  682,
         "outRows":  111,
         "comments":  {
-                         "Complete":  20,
-                         "Not Installed":  91
+                         "Complete":  98,
+                         "Not Installed":  13
                      }
     },
     {
         "program":  "Networking SAN56B-8",
         "key":  "ENETWORKINGSAN56B8",
-        "essRows":  213,
-        "svlRows":  2222,
-        "outRows":  213,
+        "essRows":  231,
+        "svlRows":  2298,
+        "outRows":  231,
         "comments":  {
-                         "Complete":  193,
+                         "Complete":  211,
                          "Not Installed":  19,
                          "IBM":  1
                      }
@@ -144,12 +144,12 @@
     {
         "program":  "P11 Balcones",
         "key":  "BALCONES",
-        "essRows":  331,
-        "svlRows":  15645,
-        "outRows":  331,
+        "essRows":  377,
+        "svlRows":  16266,
+        "outRows":  377,
         "comments":  {
-                         "Complete":  245,
-                         "Not Installed":  83,
+                         "Complete":  255,
+                         "Not Installed":  119,
                          "No Entitlement":  1,
                          "IBM":  2
                      }
@@ -157,12 +157,12 @@
     {
         "program":  "Spectrum Fusion",
         "key":  "ESPECTRUMFUSION",
-        "essRows":  73,
-        "svlRows":  1662,
-        "outRows":  73,
+        "essRows":  77,
+        "svlRows":  1682,
+        "outRows":  77,
         "comments":  {
-                         "Complete":  51,
-                         "Not Installed":  12,
+                         "Complete":  53,
+                         "Not Installed":  14,
                          "No Entitlement":  2,
                          "IBM":  8
                      }
@@ -170,49 +170,49 @@
     {
         "program":  "Switches NVIDIA",
         "key":  "ESWITCHESNVIDIA",
-        "essRows":  52,
+        "essRows":  57,
         "svlRows":  590,
-        "outRows":  52,
+        "outRows":  57,
         "comments":  {
                          "Complete":  23,
-                         "Not Installed":  22,
+                         "Not Installed":  27,
                          "IBM":  7
                      }
     },
     {
         "program":  "TS4300 Tape Library",
         "key":  "ETS4300TAPELIBRARY",
-        "essRows":  1729,
-        "svlRows":  20190,
-        "outRows":  1729,
+        "essRows":  1783,
+        "svlRows":  20767,
+        "outRows":  1783,
         "comments":  {
-                         "Complete":  946,
+                         "Complete":  980,
                          "No Entitlement":  639,
-                         "Not Installed":  144
+                         "Not Installed":  164
                      }
     },
     {
         "program":  "z Mid Range",
         "key":  "ZMID",
-        "essRows":  129,
-        "svlRows":  4765,
-        "outRows":  129,
+        "essRows":  145,
+        "svlRows":  4903,
+        "outRows":  145,
         "comments":  {
-                         "Complete":  95,
+                         "Complete":  97,
                          "IBM":  9,
-                         "Not Installed":  25
+                         "Not Installed":  39
                      }
     },
     {
         "program":  "z17",
         "key":  "EZ17",
-        "essRows":  1036,
-        "svlRows":  63339,
-        "outRows":  1036,
+        "essRows":  1038,
+        "svlRows":  63576,
+        "outRows":  1038,
         "comments":  {
-                         "No Entitlement":  54,
-                         "IBM":  57,
-                         "Not Installed":  34,
+                         "No Entitlement":  61,
+                         "IBM":  42,
+                         "Not Installed":  44,
                          "Invalid":  19,
                          "Complete":  872
                      }

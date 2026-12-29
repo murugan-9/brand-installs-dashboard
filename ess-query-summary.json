@@ -6,88 +6,79 @@
         "db2Main":  407,
         "bottom":  24,
         "db2Bottom":  24,
-        "at":  "2026-12-22 15:24:22"
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "Spectrum Fusion",
         "status":  "OK",
-        "main":  1662,
-        "db2Main":  1662,
-        "bottom":  73,
-        "db2Bottom":  73,
-        "at":  "2026-12-22 15:24:22"
+        "main":  1682,
+        "db2Main":  1682,
+        "bottom":  77,
+        "db2Bottom":  77,
+        "at":  "2026-12-29 13:13:06"
+    },
+    {
+        "program":  "z17",
+        "status":  "OK",
+        "main":  63576,
+        "db2Main":  63576,
+        "bottom":  1038,
+        "db2Bottom":  1038,
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "Fusion",
         "status":  "OK",
         "main":  15365,
         "db2Main":  15365,
-        "bottom":  498,
-        "db2Bottom":  498,
-        "at":  "2026-12-22 15:24:22"
+        "bottom":  502,
+        "db2Bottom":  502,
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "DS8K",
         "status":  "OK",
         "main":  11943,
         "db2Main":  11943,
-        "bottom":  136,
-        "db2Bottom":  136,
-        "at":  "2026-12-22 15:24:22"
+        "bottom":  143,
+        "db2Bottom":  143,
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "TS4300 Tape Library",
         "status":  "OK",
-        "main":  20190,
-        "db2Main":  20190,
-        "bottom":  1729,
-        "db2Bottom":  1729,
-        "at":  "2026-12-22 15:24:22"
+        "main":  20767,
+        "db2Main":  20767,
+        "bottom":  1783,
+        "db2Bottom":  1783,
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "FlashSystem",
         "status":  "OK",
-        "main":  60195,
-        "db2Main":  60195,
-        "bottom":  3653,
-        "db2Bottom":  3653,
-        "at":  "2026-12-22 15:24:22"
+        "main":  61400,
+        "db2Main":  61400,
+        "bottom":  3842,
+        "db2Bottom":  3842,
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "Switches NVIDIA",
         "status":  "OK",
         "main":  590,
         "db2Main":  590,
-        "bottom":  52,
-        "db2Bottom":  52,
-        "at":  "2026-12-22 15:24:22"
+        "bottom":  57,
+        "db2Bottom":  57,
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "Hydra TS7785",
         "status":  "OK",
-        "main":  322,
-        "db2Main":  322,
+        "main":  682,
+        "db2Main":  682,
         "bottom":  111,
         "db2Bottom":  111,
-        "at":  "2026-12-22 15:24:22"
-    },
-    {
-        "program":  "P11 Balcones",
-        "status":  "OK",
-        "main":  15645,
-        "db2Main":  15645,
-        "bottom":  331,
-        "db2Bottom":  331,
-        "at":  "2026-12-22 15:24:22"
-    },
-    {
-        "program":  "Broadcom B50 (GEN8)",
-        "status":  "OK",
-        "main":  1456,
-        "db2Main":  1456,
-        "bottom":  145,
-        "db2Bottom":  145,
-        "at":  "2026-12-22 15:24:22"
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "Fusion HCI + watsonx",
@@ -96,52 +87,61 @@
         "db2Main":  0,
         "bottom":  0,
         "db2Bottom":  0,
-        "at":  "2026-12-22 15:24:22"
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "Networking SAN56B-8",
         "status":  "OK",
-        "main":  2222,
-        "db2Main":  2222,
-        "bottom":  213,
-        "db2Bottom":  213,
-        "at":  "2026-12-22 15:24:22"
+        "main":  2298,
+        "db2Main":  2298,
+        "bottom":  231,
+        "db2Bottom":  231,
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "FlashSystem C300",
         "status":  "OK",
         "main":  128,
         "db2Main":  128,
-        "bottom":  14,
-        "db2Bottom":  14,
-        "at":  "2026-12-22 15:24:22"
+        "bottom":  24,
+        "db2Bottom":  24,
+        "at":  "2026-12-29 13:13:06"
+    },
+    {
+        "program":  "P11 Balcones",
+        "status":  "OK",
+        "main":  16266,
+        "db2Main":  16266,
+        "bottom":  377,
+        "db2Bottom":  377,
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "z Mid Range",
         "status":  "OK",
-        "main":  4765,
-        "db2Main":  4765,
-        "bottom":  129,
-        "db2Bottom":  129,
-        "at":  "2026-12-22 15:24:22"
+        "main":  4903,
+        "db2Main":  4903,
+        "bottom":  145,
+        "db2Bottom":  145,
+        "at":  "2026-12-29 13:13:06"
     },
     {
-        "program":  "z17",
+        "program":  "Broadcom B50 (GEN8)",
         "status":  "OK",
-        "main":  63339,
-        "db2Main":  63339,
-        "bottom":  1036,
-        "db2Bottom":  1036,
-        "at":  "2026-12-22 15:24:22"
+        "main":  1564,
+        "db2Main":  1564,
+        "bottom":  149,
+        "db2Bottom":  149,
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "DataPower \u0026 QR",
         "status":  "OK",
         "main":  0,
         "db2Main":  0,
-        "bottom":  68,
-        "db2Bottom":  68,
-        "at":  "2026-12-22 15:24:22"
+        "bottom":  70,
+        "db2Bottom":  70,
+        "at":  "2026-12-29 13:13:06"
     },
     {
         "program":  "CEPH Ready Node",
@@ -150,6 +150,6 @@
         "db2Main":  108,
         "bottom":  14,
         "db2Bottom":  14,
-        "at":  "2026-12-22 15:24:22"
+        "at":  "2026-12-29 13:13:06"
     }
 ]
